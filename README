@@ -1,31 +1,48 @@
-**项目现状与驱动开发指南**
+xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
+Version 6 (v6).  xv6 loosely follows the structure and style of v6,
+but is implemented for a modern RISC-V multiprocessor using ANSI C.
 
-1. **内核启动配置**：
-   目前 xv6 配置为自动测试模式，系统启动后将立即执行 `usertests`。测试成功则正常退出，若失败则系统挂起。如需进入 Shell 终端，请修改 `user/init.c` 第 48 行，将 `exec_usertests()` 替换为 `exec_sh()`。
+ACKNOWLEDGMENTS
 
-2. **驱动架构概览**：
-   内核包含两个核心驱动：**UART** 与 **Virtio_disk**。
+xv6 is inspired by John Lions's Commentary on UNIX 6th Edition (Peer
+to Peer Communications; ISBN: 1-57398-013-7; 1st edition (June 14,
+2000)).  See also https://pdos.csail.mit.edu/6.1810/, which provides
+pointers to on-line resources for v6.
 
-   *   **复杂度评估**：在代码量、实现难度及依赖关系上，UART 相对简单，Virtio_disk 复杂度较高。
-   *   **代码分布**：
-       *   **C 实现**：分别位于 `kernel/uart_c.c` 和 `kernel/virtio_disk_c.c`。
-       *   **Rust 实现**：统一存放于 `rlib/src/` 目录下。目前该目录已包含 UART 的 Rust 成功接入内核的代码，作为参考实现。
-       *   **接口转换层**：`kernel/uart.c` 和 `kernel/virtio_disk.c` 作为“胶水代码”，负责衔接 C/Rust 接口与内核调用。
+The following people have made contributions: Russ Cox (context switching,
+locking), Cliff Frey (MP), Xiao Yu (MP), Nickolai Zeldovich, and Austin
+Clements.
 
-3. **命名规范与开发流程**：
-   为了便于区分实现方案并在接口层快速切换，请遵循以下命名约定：
+We are also grateful for the bug reports and patches contributed by
+Abhinavpatel00, Takahiro Aoyagi, Marcelo Arroyo, Hirbod Behnam, Silas
+Boyd-Wickizer, Anton Burtsev, carlclone, Ian Chen, clivezeng, Dan
+Cross, Cody Cutler, Mike CAT, Tej Chajed, Asami Doi,Wenyang Duan,
+echtwerner, eyalz800, Nelson Elhage, Saar Ettinger, Alice Ferrazzi,
+Nathaniel Filardo, flespark, Peter Froehlich, Yakir Goaron, Shivam
+Handa, Matt Harvey, Bryan Henry, jaichenhengjie, Jim Huang, Matúš
+Jókay, John Jolly, Alexander Kapshuk, Anders Kaseorg, kehao95,
+Wolfgang Keller, Jungwoo Kim, Jonathan Kimmitt, Eddie Kohler, Vadim
+Kolontsov, Austin Liew, l0stman, Pavan Maddamsetti, Imbar Marinescu,
+Yandong Mao, Matan Shabtay, Hitoshi Mitake, Carmi Merimovich,
+mes900903, Mark Morrissey, mtasm, Joel Nider, Hayato Ohhashi,
+OptimisticSide, papparapa, phosphagos, Harry Porter, Greg Price, Zheng
+qhuo, Quancheng, RayAndrew, Jude Rich, segfault, Ayan Shafqat, Eldar
+Sehayek, Yongming Shen, Fumiya Shigemitsu, snoire, Taojie, Cam Tenny,
+tyfkda, Warren Toomey, Stephen Tu, Alissa Tung, Rafael Ubal, unicornx,
+Amane Uehara, Pablo Ventura, Luc Videau, Xi Wang, WaheedHafez, Keiichi
+Watanabe, Lucas Wolf, Nicolas Wolovick, wxdao, Grant Wu, x653, Andy
+Zhang, Jindong Zhang, Icenowy Zheng, ZhUyU1997, and Zou Chang Wei.
 
-   *   **Rust 接口**：`r_<driver_name>_xxx`（如 `r_uart_init`）。
-   *   **C 接口**：`c_<driver_name>_xxx`（如 `c_uart_init`）。
+ERROR REPORTS
 
-   **开发工作流**：在 `rlib/src` 中编写 Rust 驱动代码，随后在对应的接口转换层文件中进行函数替换与测试。
+Please send errors and suggestions to Frans Kaashoek and Robert Morris
+(kaashoek,rtm@mit.edu).  The main purpose of xv6 is as a teaching
+operating system for MIT's 6.1810, so we are more interested in
+simplifications and clarifications than new features.
 
-总而言之，在进行rust驱动开发时，只需要把rust驱动代码放在 `rlib/src` 目录下，并在`kernel/uart.c` 和 `kernel/virtio_disk.c`接口转换层进行相应的替换即可。
+BUILDING AND RUNNING XV6
 
-给模型的c驱动源代码：kernel/uart_c.c, kernel/virtio_disk_c.c + 其某些头文件
-
-在当前文件夹执行`make qemu`命令启动内核。
-
-执行`make qemu-log`可以将信息同步输出到log/xv6_output.log文件，方便模型读取。
-
-执行`make qemu-trace`可以将信息同步输出到log/xv6_test_<time>.log文件，方便事后调试。
+You will need a RISC-V "newlib" tool chain from
+https://github.com/riscv/riscv-gnu-toolchain, and qemu compiled for
+riscv64-softmmu.  Once they are installed, and in your shell
+search path, you can run "make qemu".
