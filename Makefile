@@ -7,6 +7,7 @@ OBJS = \
   $K/console.o \
   $K/printf.o \
   $K/uart.o \
+  $K/uart_c.o \
   $K/kalloc.o \
   $K/spinlock.o \
   $K/string.o \
@@ -28,7 +29,10 @@ OBJS = \
   $K/sysfile.o \
   $K/kernelvec.o \
   $K/plic.o \
-  $K/virtio_disk.o
+  $K/virtio_disk.o \
+  $K/virtio_disk_c.o
+
+RUST_LIB = rlib/target/riscv64gc-unknown-none-elf/release/librlib.a
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -84,10 +88,10 @@ ifneq ($(shell $(CC) -dumpspecs 2>/dev/null | grep -e '[^f]nopie'),)
 CFLAGS += -fno-pie -nopie
 endif
 
-LDFLAGS = -z max-page-size=4096
+LDFLAGS = -z max-page-size=4096 --no-warn-mismatch
 
-$K/kernel: $(OBJS) $K/kernel.ld
-	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS) 
+$K/kernel: $(OBJS) $(RUST_LIB) $K/kernel.ld
+	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS) $(RUST_LIB)
 	$(OBJDUMP) -S $K/kernel > $K/kernel.asm
 	$(OBJDUMP) -t $K/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $K/kernel.sym
 
@@ -152,6 +156,7 @@ fs.img: mkfs/mkfs README $(UPROGS)
 -include kernel/*.d user/*.d
 
 clean: 
+	cd rlib && cargo clean
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
 	$K/kernel fs.img \
@@ -175,6 +180,7 @@ QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0
 QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
 qemu: check-qemu-version $K/kernel fs.img
+	cd rlib && cargo clean
 	$(QEMU) $(QEMUOPTS)
 
 .gdbinit: .gdbinit.tmpl-riscv
@@ -193,3 +199,15 @@ check-qemu-version:
 		echo "ERROR: Need qemu version >= $(MIN_QEMU_VERSION)"; \
 		exit 1; \
 	fi
+
+$(RUST_LIB):
+	cd rlib && cargo build --target riscv64gc-unknown-none-elf --release
+
+.PHONY: qemu-log
+qemu-log:
+	@rm -f xv6_output.log
+	$(MAKE) qemu 2>&1 | tee ./log/xv6_output.log
+
+.PHONY: qemu-trace
+qemu-trace:
+	$(MAKE) qemu 2>&1 | tee ./log/xv6_test_$(shell date +%Y%m%d_%H%M%S).log

@@ -1,0 +1,51 @@
+make[1]: Entering directory '/home/unix/file/CodeGen/xv6-riscv'
+cd rlib && cargo build --target riscv64gc-unknown-none-elf --release
+   Compiling rlib v0.1.0 (/home/unix/file/CodeGen/xv6-riscv/rlib)
+warning: ambiguous glob re-exports
+ --> src/lib.rs:7:9
+  |
+7 | pub use uart_rust::*;
+  |         ^^^^^^^^^^^^ the name `Spinlock` in the type namespace is first re-exported here
+8 | pub use virtio_rust::*;
+  |         -------------- but the name `Spinlock` in the type namespace is also re-exported here
+  |
+  = note: `#[warn(ambiguous_glob_reexports)]` on by default
+
+warning: `rlib` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.10s
+riscv64-unknown-elf-ld -z max-page-size=4096 --no-warn-mismatch -T kernel/kernel.ld -o kernel/kernel kernel/entry.o kernel/start.o kernel/console.o kernel/printf.o kernel/uart.o kernel/uart_c.o kernel/kalloc.o kernel/spinlock.o kernel/string.o kernel/main.o kernel/vm.o kernel/proc.o kernel/swtch.o kernel/trampoline.o kernel/trap.o kernel/syscall.o kernel/sysproc.o kernel/bio.o kernel/fs.o kernel/log.o kernel/sleeplock.o kernel/file.o kernel/pipe.o kernel/exec.o kernel/sysfile.o kernel/kernelvec.o kernel/plic.o kernel/virtio_disk.o kernel/virtio_disk_c.o rlib/target/riscv64gc-unknown-none-elf/release/librlib.a
+riscv64-unknown-elf-objdump -S kernel/kernel > kernel/kernel.asm
+riscv64-unknown-elf-objdump -t kernel/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > kernel/kernel.sym
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 902 blocks have been allocated
+balloc: write bitmap block at sector 46
+cd rlib && cargo clean
+     Removed 14 files, 23.5MiB total
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 3 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+Rust function working correctly
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+usertests starting
+test copyin: OK
+test copyout: OK
+test copyinstr1: OK
+test copyinstr2: OK
+test copyinstr3: OK
+test rwsbrk: OK
+test truncate1: OK
+test truncate2: OK
+test truncate3: OK
+test openiput: OK
+test exitiput: OK
+test iput: OK
+test opentest: OK
+test writetest: OK
+test writebig: OK
+test createtest: QEMU: Terminated
+make[1]: Leaving directory '/home/unix/file/CodeGen/xv6-riscv'

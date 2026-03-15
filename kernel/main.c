@@ -6,6 +6,16 @@
 
 volatile static int started = 0;
 
+void rust_check(){
+  extern int rust_add(int a, int b);
+  int res = rust_add(10, 20);
+  if(res == 30) {
+    printf("Rust function working correctly\n");
+  } else {
+    printf("Error: Rust function is not working correctly\n");
+  }
+}
+
 // start() jumps here in supervisor mode on all CPUs.
 void
 main()
@@ -15,6 +25,8 @@ main()
     printfinit();
     printf("\n");
     printf("xv6 kernel is booting\n");
+    printf("\n");
+    rust_check();
     printf("\n");
     kinit();         // physical page allocator
     kvminit();       // create kernel page table

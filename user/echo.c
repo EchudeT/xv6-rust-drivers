@@ -2,6 +2,8 @@
 #include "kernel/stat.h"
 #include "user/user.h"
 
+// extern int rust_add(int a, int b);
+
 int
 main(int argc, char *argv[])
 {
@@ -15,5 +17,9 @@ main(int argc, char *argv[])
       write(1, "\n", 1);
     }
   }
+
+  // int res = rust_add(10, 20);
+  // printf("Result: %d\n", res);
+
   exit(0);
 }

@@ -11,6 +11,20 @@
 
 char *argv[] = { "sh", 0 };
 
+void exec_sh()
+{
+  exec("sh", argv);
+  printf("init: exec sh failed\n");
+  exit(1);
+}
+
+void exec_usertests()
+{
+  exec("usertests", argv);
+  printf("init: exec usertests failed\n");
+  exit(1);
+}
+
 int
 main(void)
 {
@@ -31,9 +45,8 @@ main(void)
       exit(1);
     }
     if(pid == 0){
-      exec("sh", argv);
-      printf("init: exec sh failed\n");
-      exit(1);
+      // exec_sh();
+      exec_usertests();
     }
 
     for(;;){
@@ -50,5 +63,8 @@ main(void)
         // it was a parentless process; do nothing.
       }
     }
+
+    printf("pass usertests, shut down\n");
+    halt();
   }
 }

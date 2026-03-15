@@ -143,6 +143,13 @@ void            trapinithart(void);
 extern struct spinlock tickslock;
 void            prepare_return(void);
 
+// uartc.c
+void            c_uartinit(void);
+void            c_uartintr(void);
+void            c_uartwrite(char [], int);
+void            c_uartputc_sync(int);
+int             c_uartgetc(void);
+
 // uart.c
 void            uartinit(void);
 void            uartintr(void);
@@ -175,6 +182,11 @@ void            plicinit(void);
 void            plicinithart(void);
 int             plic_claim(void);
 void            plic_complete(int);
+
+// virtio_disk_c.c
+void            c_virtio_disk_init(void);
+void            c_virtio_disk_rw(struct buf *, int);
+void            c_virtio_disk_intr(void);
 
 // virtio_disk.c
 void            virtio_disk_init(void);

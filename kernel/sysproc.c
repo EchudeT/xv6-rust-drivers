@@ -107,3 +107,10 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_halt(void)
+{
+  *(uint32*)0x100000 = 0x5555;
+  return 0;
+}
